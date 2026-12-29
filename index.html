@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lavidu's New Website</title>
+<style>
+*{box-sizing:border-box;font-family:Arial}
+body{margin:0;background:#eaffea}
+:root{--c:green}
+button{background:var(--c);color:#fff;border:0;padding:12px;border-radius:12px;margin:5px;width:90%;font-size:17px}
+.card{background:#fff;margin:15px;padding:18px;border-radius:18px;text-align:center;box-shadow:0 2px 10px #0002}
+img.circle{width:130px;height:130px;border-radius:50%;object-fit:cover;border:5px solid var(--c)}
+#topPhoto{position:fixed;top:10px;right:10px;width:55px;height:55px;border-radius:50%;object-fit:cover;border:3px solid var(--c);z-index:9}
+.hidden{display:none}
+input,select{width:90%;padding:12px;margin:6px;border-radius:10px}
+#chatBox{height:220px;overflow:auto;text-align:left;background:#f4f4f4;padding:10px;border-radius:10px}
+.theme{width:30%}.red{background:red}.blue{background:blue}.green{background:green}
+.a4{background:#fff;border:2px solid #999;width:90%;margin:10px auto;padding:20px;text-align:left;min-height:300px}
+.line{opacity:0;animation:show 1s forwards}
+@keyframes show{to{opacity:1}}
+</style>
+</head>
+<body>
+
+<img id="topPhoto" src="lavidu.jpg" onerror="this.style.display='none'">
+
+<div id="splash" class="card">
+<img class="circle" src="lavidu.jpg">
+<h2>WELCOME TO LAVIDU'S NEW WEBSITE</h2>
+</div>
+
+<div id="lang" class="card hidden">
+<h2>Select Your Language</h2>
+<button onclick="setLang('ENGLISH')">ENGLISH ✓</button>
+<button onclick="setLang('SINHALA')">SINHALA ✓</button>
+<button onclick="setLang('TAMIL')">TAMIL ✓</button>
+</div>
+
+<div id="main" class="hidden">
+<div class="card">
+<h2 id="hello">HOME</h2>
+<p>⭐ Level: <b id="level">1</b> | Points: <b id="points">0</b></p>
+<button class="theme green" onclick="theme('green')">Green</button>
+<button class="theme red" onclick="theme('red')">Red</button>
+<button class="theme blue" onclick="theme('blue')">Blue</button>
+</div>
+
+<div class="card">
+<button onclick="show('home')">🏠 HOME</button>
+<button onclick="show('chat')">🤖 CHAT</button>
+<button onclick="show('levelPage')">⭐ LEVEL</button>
+<button onclick="show('timePage')">⏰ TIME MANAGEMENT</button>
+<button onclick="show('papers')">📄 PAST PAPERS</button>
+</div>
+
+<div id="home" class="card">
+<h3>Select Grade</h3>
+<select id="grade">
+<option>Grade 6</option><option>Grade 7</option><option>Grade 8</option>
+<option>Grade 9</option><option>Grade 10</option><option>Grade 11</option>
+</select>
+<h3>Select Subject</h3>
+<div id="subjects"></div>
+<div id="lesson"></div>
+</div>
+
+<div id="chat" class="card hidden">
+<h3>AI CHAT</h3>
+<div id="chatBox"></div>
+<input id="msg" placeholder="Ask something...">
+<button onclick="sendChat()">Send ✓</button>
+</div>
+
+<div id="levelPage" class="card hidden">
+<h3>Your Level</h3>
+<p>Prashna hari giyoth points 10k labenawa. Points 50n level eka wadi wenawa.</p>
+</div>
+
+<div id="timePage" class="card hidden">
+<h3>TIME MANAGEMENT</h3>
+<input id="task" placeholder="Wade liyanna">
+<input id="mins" type="number" placeholder="Minutes">
+<button onclick="startTimer()">Start Timer</button>
+<h2 id="timer"></h2>
+</div>
+
+<div id="papers" class="card hidden">
+<h3>PAST PAPERS 2017 - 2026</h3>
+<p>Grade 11 = O/L Past Papers<br>Grade 6-10 = Term Test Papers</p>
+<div id="paperList"></div>
+</div>
+</div>
+
+<script>
+let pin=prompt('PIN Code Eka Dannna:');
+if(pin!='201189'){
+ document.body.innerHTML='<h2 style="text-align:center">❌ Waradi PIN Ekak</h2>';
+ throw new Error('Wrong PIN');
+}
+
+let points=+localStorage.points||0;
+
+const data={
+"MATHS":["NATHALI MISS"],
+"SINHALA":["PANCHALI MISS"],
+"ENGLISH":["RAKAHANA MISS"],
+"SCIENCE":["MAHESHA MISS"],
+"I.C.T":["NADESHANI MISS"],
+"GEOGRAPHY":["GEOGRAPHY"]
+};
+
+const lessons={
+"MATHS":{6:["Numbers","Fractions","Decimals","Angles"],7:["Integers","Algebra","Ratio","Area"],8:["Algebraic Expressions","Equations","Circles","Statistics"],9:["Quadratic Expressions","Graphs","Trigonometry Intro","Probability"],10:["Quadratic Equations","Logarithms","Trigonometry","Sets"],11:["Trigonometry","Quadratic Equations","Statistics","Probability"]},
+"SINHALA":{6:["Vyakarna","Rachana","Kavi","Katha"],7:["Vichara","Prayogika Lekhana","Vyakarna","Rachana"],8:["Vichara","Kavi","Prayogika Lekhana","Vyakarna"],9:["Sahithya Vichara","Rachana","Vyakarna","Prayogika Lekhana"],10:["Vichara","Rachana","Vyakarna","Prayogika Lekhana"],11:["Vichara","Rachana","Vyakarna","Prayogika Lekhana"]},
+"ENGLISH":{6:["Grammar","Reading","Vocabulary","Writing"],7:["Tenses","Reading","Speaking","Writing"],8:["Grammar","Comprehension","Essay Writing","Vocabulary"],9:["Tenses","Passive Voice","Reading","Writing"],10:["Grammar","Comprehension","Essay","Letter Writing"],11:["Grammar","Comprehension","Essay","Formal Letters"]},
+"SCIENCE":{6:["Plants","Animals","Water","Energy"],7:["Cells","Force","Heat","Environment"],8:["Matter","Electricity","Human Body","Practical"],9:["Atoms","Motion","Light","Practical"],10:["Chemical Reactions","Electricity","Genetics","Practical"],11:["Organic Chemistry","Waves","Electricity","Practical"]},
+"I.C.T":{6:["Computer Basics","Keyboard","Paint","Internet Safety"],7:["MS Word","Files and Folders","Internet","Email"],8:["MS Excel","MS PowerPoint","Internet","Programming Intro"],9:["Spreadsheets","Databases","Programming","Web Basics"],10:["Programming","Databases","Networks","Web Design"],11:["Programming","Databases","Networks","Practical"]},
+"GEOGRAPHY":{6:["Maps","Sri Lanka","Weather","Environment"],7:["Rivers","Mountains","Climate","Population"],8:["Earth","Oceans","Natural Disasters","Maps"],9:["Climate Zones","Agriculture","Industries","Environment"],10:["Population","Urbanization","Resources","Maps"],11:["Sri Lanka Geography","Climate","Environment","Map Work"]}
+};
+
+setTimeout(()=>{
+ splash.classList.add('hidden');
+ lang.classList.remove('hidden');
+},2000);
+
+function setLang(l){
+ lang.classList.add('hidden');
+ main.classList.remove('hidden');
+ hello.innerText='WELCOME - '+l;
+ update();
+}
+function theme(c){document.documentElement.style.setProperty('--c',c)}
+function show(id){
+ ['home','chat','levelPage','timePage','papers'].forEach(x=>document.getElementById(x).classList.add('hidden'));
+ document.getElementById(id).classList.remove('hidden');
+}
+function update(){
+ document.getElementById('points').innerText=points;
+ document.getElementById('level').innerText=Math.floor(points/50)+1;
+ localStorage.points=points;
+}
+
+Object.keys(data).forEach(s=>{
+ let b=document.createElement('button');
+ b.innerText=s;
+ b.onclick=()=>openSubject(s);
+ subjects.appendChild(b);
+});
+
+function openSubject(s){
+ let g=grade.value.replace('Grade ','');
+ lesson.innerHTML=`<h3>WELCOME TO ${data[s][0]} SUBJECT</h3>
+ <p>${grade.value} - ${s}</p>`+
+ lessons[s][g].map(x=>`<button onclick="openLesson('${s}','${x}')">${x}</button>`).join('');
+}
+
+function openLesson(s,l){
+ let extra='';
+
+ if(s=='MATHS'){
+  extra=`<p>25 + 17 = ?</p>
+  <input id="ans" placeholder="Answer">
+  <button onclick="checkAns()">Check - 5 Minutes</button>
+  <p id="result"></p>`;
+ }
+
+ if(s=='SCIENCE'){
+  extra=`<h4>🔬 Practical: Kaha Pata Indicator Eka</h4>
+  <p>1. Wathura koppa 2k ganna</p>
+  <p>2. Dekatama kaha kudu tikak danna</p>
+  <p>3. Ekakata dehi bindu tikak danna</p>
+  <p>4. Anith ekata saban wathura tikak danna</p>
+  <p>5. Pata wenas wena widiya balanna</p>
+  <p><b>Dan oyage wara:</b> Dehi dammama pata mokadda?</p>
+  <button onclick="practicalAns(true)">Kaha pata</button>
+  <button onclick="practicalAns(false)">Rathu pata</button>
+  <p id="result"></p>`;
+ }
+
+ if(s=='I.C.T'){
+  extra=`<h4>💻 Practical: Binary Numbers</h4>
+  <p>1. Computer eka 0 saha 1 witharai danne</p>
+  <p>2. 1 = ON, 0 = OFF</p>
+  <p>3. Decimal 2 = Binary 10</p>
+  <p>4. Decimal 3 = Binary 11</p>
+  <p><b>Dan oyage wara:</b> Decimal 3 binary walin mokadda?</p>
+  <button onclick="practicalAns(false)">10</button>
+  <button onclick="practicalAns(true)">11</button>
+  <p id="result"></p>`;
+ }
+
+ if(s=='GEOGRAPHY'){
+  extra=`<h4>🗺️ Practical: Map Directions</h4>
+  <p>1. Map eke uda = North</p>
+  <p>2. Yata = South</p>
+  <p>3. Dakunu patta = East</p>
+  <p>4. Wam patta = West</p>
+  <p><b>Dan oyage wara:</b> Map eke uda thiyenne mokadda?</p>
+  <button onclick="practicalAns(true)">North</button>
+  <button onclick="practicalAns(false)">South</button>
+  <p id="result"></p>`;
+ }
+
+ if(s=='SINHALA'){
+  extra=`<div class="a4">
+  <p class="line" style="animation-delay:1s">2026.12.29</p>
+  <p class="line" style="animation-delay:3s">Widyala,</p>
+  <p class="line" style="animation-delay:5s">Colombo.</p>
+  <p class="line" style="animation-delay:7s"><b>Adaraniya Guruthumiyani,</b></p>
+  <p class="line" style="animation-delay:9s">Mata niwaduwak laba dena lesa karunikawa illami.</p>
+  <p class="line" style="animation-delay:11s">Meya,</p>
+  <p class="line" style="animation-delay:13s">Lavidu</p>
+  </div>`;
+ }
+
+ if(s=='ENGLISH' || s=='SINHALA'){
+  extra+=`<button onclick="window.open('https://www.youtube.com/results?search_query=Grade+6+${s}+${l}+Sri+Lanka','_blank')">
+  ▶️ ${l} Video Eka Balanna</button>
+  <p>Video eka YouTube eke open wenawa.</p>`;
+ }
+
+ if(!extra) extra=`<p>Video / Practical methanata passe danna puluwan.</p>`;
+
+ lesson.innerHTML=`<h3>${s} - ${l}</h3>
+ <p>Me padama saralawa methana igena ganna puluwan.</p>${extra}`;
+}
+
+function checkAns(){
+ if(ans.value==42){points+=10;result.innerText='✅ Correct! +10 Points';}
+ else result.innerText='❌ Try again. Answer is 42';
+ update();
+}
+function practicalAns(correct){
+ if(correct){points+=10;result.innerText='✅ Hari! +10 Points';}
+ else result.innerText='❌ Waradi, aye try karanna';
+ update();
+}
+
+function sendChat(){
+ let q=msg.value.toLowerCase();
+ let a='Mata eka thawa tikak pahadiliwa ahanna puluwanda?';
+ if(q.includes('hello')||q.includes('hi')||q.includes('ayubowan'))a='Ayubowan Lavidu! Mokadda igena ganna one?';
+ if(q.includes('maths')&&q.includes('miss'))a='Maths miss: NATHALI MISS';
+ if(q.includes('sinhala')&&q.includes('miss'))a='Sinhala miss: PANCHALI MISS';
+ if(q.includes('english')&&q.includes('miss'))a='English miss: RAKAHANA MISS';
+ if(q.includes('science')&&q.includes('miss'))a='Science miss: MAHESHA MISS';
+ if(q.includes('ict')||q.includes('i.c.t'))a='I.C.T miss: NADESHANI MISS';
+ if(q.includes('geography'))a='Geography wala Maps, Climate, Environment thiyenawa.';
+ if(q.includes('past'))a='PAST PAPERS button eka obanna. 2017-2026 papers thiyenawa.';
+ if(q.includes('level'))a='Oyage points: '+points+'. Points 50n level eka wadi wenawa.';
+ if(q.includes('time'))a='TIME MANAGEMENT button eken timer eka danna puluwan.';
+ if(q.includes('thank'))a='You are welcome Lavidu! 😊';
+
+ let m=q.match(/(\d+)\s*([+\-*/x])\s*(\d+)/);
+ if(m){
+  let x=+m[1],y=+m[3],op=m[2],r=0;
+  if(op=='+')r=x+y;
+  if(op=='-')r=x-y;
+  if(op=='*'||op=='x')r=x*y;
+  if(op=='/')r=y==0?'Ba, 0n bedanna ba':x/y;
+  a=x+' '+op+' '+y+' = '+r;
+ }
+ chatBox.innerHTML+=`<p><b>You:</b> ${msg.value}</p><p><b>AI:</b> ${a}</p>`;
+ chatBox.scrollTop=chatBox.scrollHeight;
+ msg.value='';
+}
+
+function startTimer(){
+ let t=(+mins.value||1)*60;
+ let x=setInterval(()=>{
+  timer.innerText=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  if(t--<=0){clearInterval(x);alert(task.value+' - Time Finished!');}
+ },1000);
+}
+
+const subjectsPP=['MATHS','SINHALA','ENGLISH','SCIENCE','I.C.T','GEOGRAPHY'];
+subjectsPP.forEach(s=>{
+ let h=document.createElement('h4');
+ h.innerText=s;
+ paperList.appendChild(h);
+ for(let y=2017;y<=2026;y++){
+  let b=document.createElement('button');
+  b.innerText=y+' '+s+' Past Paper';
+  b.onclick=()=>window.open('https://www.google.com/search?q='+encodeURIComponent(y+' O/L '+s+' past paper Sri Lanka PDF site:doenets.lk'),'_blank');
+  paperList.appendChild(b);
+ }
+});
+
+let eth=document.createElement('button');
+eth.innerText='e-Thaksalawa Past Papers';
+eth.onclick=()=>window.open('https://e-thaksalawa.moe.gov.lk','_blank');
+paperList.appendChild(eth);
+
+update();
+</script>
+</body>
+</html>
